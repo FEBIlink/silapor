@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SILAPOR – Sistem Informasi Pengaduan Anggaran Desa Lampung</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0B1D26;--panel:#12303d;--line:#1f4a5a;--txt:#E6F2EF;--mut:#8FB1B3;--gold:#F2C14E;--teal:#2EC4B6;--red:#FF5A5F}
+*{box-sizing:border-box;margin:0}
+body{background:radial-gradient(1200px 500px at 80% -10%,#15475a55,transparent),var(--bg);color:var(--txt);font:16px/1.6 'Nunito Sans',system-ui,sans-serif;min-height:100vh}
+h1,h2,h3{font-family:Sora,system-ui,sans-serif;line-height:1.2}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 5vw;border-bottom:1px solid var(--line)}
+.logo{font:800 24px Sora,sans-serif;letter-spacing:.5px;display:flex;align-items:center;gap:10px}
+.logo i{width:30px;height:30px;border-radius:50% 50% 50% 4px;background:conic-gradient(var(--gold),var(--teal),var(--gold));display:inline-block;transform:rotate(-45deg)}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button,.btn{font:600 15px 'Nunito Sans';background:transparent;color:var(--txt);border:1px solid var(--line);padding:8px 16px;border-radius:999px;cursor:pointer}
+nav button.on,.btn{background:var(--gold);color:#1b1500;border-color:var(--gold)}
+.btn.ghost{background:transparent;color:var(--txt);border-color:var(--line)}
+.btn.sm{padding:4px 12px;font-size:13px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+main{padding:24px 5vw 60px;max-width:1200px;margin:auto}
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:start}
+.hero h1{font-size:clamp(28px,4vw,44px);margin-bottom:10px}
+.hero p{color:var(--mut);max-width:52ch;margin-bottom:16px}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.stat{border-left:3px solid var(--teal);padding:2px 12px}.stat b{font:700 22px Sora;display:block}.stat span{color:var(--mut);font-size:13px}
+.map{background:linear-gradient(var(--panel),#0e2833);border:1px solid var(--line);border-radius:18px;padding:10px;position:relative;overflow:hidden}
+.map svg{width:100%;height:auto;display:block}
+.map .grid{stroke:#2EC4B61f;stroke-width:1}
+.land{fill:#16465333;stroke:var(--teal);stroke-width:1.5;stroke-dasharray:5 4}
+.node{cursor:pointer}.node circle.d{stroke:#0B1D26;stroke-width:2}
+.node:hover circle.d,.node.sel circle.d{stroke:#fff}
+.pulse{fill:none;stroke-width:1.5;animation:p 2.4s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes p{from{opacity:.9;transform:scale(.6)}to{opacity:0;transform:scale(2.4)}}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none}}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);padding:6px 8px}
+.legend s{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;text-decoration:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+.bar{height:10px;background:#0B1D26;border-radius:9px;overflow:hidden;margin:6px 0}.bar div{height:100%;background:linear-gradient(90deg,var(--teal),var(--gold))}
+.k{color:var(--mut);font-size:14px}
+label{display:block;font-weight:600;margin:12px 0 4px;font-size:14px}
+input,select,textarea{width:100%;background:#0B1D26;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}
+textarea{min-height:110px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 10px;border-radius:99px;border:1px solid currentColor}
+.t0{color:var(--gold)}.t1{color:var(--teal)}.t2{color:#9fe870}
+.ul{border-top:1px dashed var(--line);margin-top:10px;padding-top:8px;font-size:14px}.ul p{margin:6px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}td input{padding:6px;min-width:110px}
+.scroll{overflow-x:auto}
+.msg{padding:10px 14px;border-radius:10px;background:#2EC4B61f;border:1px solid var(--teal);margin:12px 0}
+footer{border-top:1px solid var(--line);color:var(--mut);padding:20px 5vw;font-size:13px;text-align:center}
+@media(max-width:820px){.hero,.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><i></i>SILAPOR</div>
+  <nav id="nav"></nav>
+</header>
+<main id="app"></main>
+<footer>SILAPOR · Lapor selisih anggaran desa, jaga uang rakyat Lampung. Data anggaran pada versi ini adalah contoh.</footer>
+
+<script>
+const RP=n=>'Rp '+Number(n).toLocaleString('id-ID');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KAB=['Bandar Lampung','Metro','Lampung Selatan','Lampung Tengah','Lampung Timur','Lampung Utara','Lampung Barat','Pesisir Barat','Tanggamus','Pringsewu','Pesawaran','Way Kanan','Tulang Bawang','Tulang Bawang Barat','Mesuji'];
+const KATEGORI=['Proyek fiktif / tidak ada wujud','Volume atau kualitas tidak sesuai','Harga di-mark up','Dana tidak tersalurkan','Penerima bantuan tidak sesuai','Lainnya'];
+const ADMIN_PASS='admin123'; // GANTI sebelum dipakai. Lihat catatan keamanan di panduan.
+const SEED_DESA=[
+ {id:1,nama:'Sukamaju',kab:'Lampung Tengah',lat:-4.95,lng:105.2,anggaran:1450000000,realisasi:980000000},
+ {id:2,nama:'Karang Anyar',kab:'Lampung Selatan',lat:-5.6,lng:105.45,anggaran:1210000000,realisasi:1190000000},
+ {id:3,nama:'Banjar Agung',kab:'Tulang Bawang',lat:-4.35,lng:105.6,anggaran:1680000000,realisasi:620000000},
+ {id:4,nama:'Way Tuba',kab:'Way Kanan',lat:-4.5,lng:104.5,anggaran:1320000000,realisasi:1100000000},
+ {id:5,nama:'Pekon Sumberjaya',kab:'Lampung Barat',lat:-5.05,lng:104.1,anggaran:1550000000,realisasi:1400000000},
+ {id:6,nama:'Gedong Tataan',kab:'Pesawaran',lat:-5.4,lng:105.05,anggaran:1100000000,realisasi:540000000},
+ {id:7,nama:'Margodadi',kab:'Tanggamus',lat:-5.45,lng:104.6,anggaran:1260000000,realisasi:1230000000},
+ {id:8,nama:'Sidomulyo',kab:'Lampung Timur',lat:-5.2,lng:105.65,anggaran:1380000000,realisasi:760000000}
+];
+const SEED_LAP=[{id:1,desaId:3,kategori:KATEGORI[0],uraian:'Jembatan desa tercatat selesai dalam laporan, namun di lapangan belum dibangun.',nilai:250000000,nama:'Warga',tgl:'2026-12-01',status:0,ulasan:[{nama:'Anonim',teks:'Saya juga melihat lokasi itu masih kosong.'}]}];
+const store={
+ get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+ set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+};
+let desa=store.get('silapor_desa',SEED_DESA), lap=store.get('silapor_lap',SEED_LAP);
+let view='peta', sel=null, isAdmin=false, flash='';
+try{isAdmin=sessionStorage.getItem('silapor_admin')==='1'}catch(e){}
+const save=()=>{store.set('silapor_desa',desa);store.set('silapor_lap',lap)};
+const rasio=d=>d.anggaran?d.realisasi/d.anggaran:0;
+const jmlLap=id=>lap.filter(l=>l.desaId===id).length;
+const warna=d=>jmlLap(d.id)>0?'#FF5A5F':rasio(d)<.6?'#F2C14E':'#2EC4B6';
+const P=(lng,lat)=>[(lng-103.6)*200,(-3.7-lat)*200];
+const OUT=[[103.7,-4.6],[104.1,-4.0],[104.9,-3.85],[105.5,-3.85],[105.85,-4.2],[105.9,-5.0],[105.8,-5.6],[105.6,-5.85],[105.2,-5.75],[104.9,-5.9],[104.6,-5.95],[104.3,-5.75],[103.95,-5.35],[103.75,-4.95]];
+
+function nav(){
+ const items=[['peta','Peta anggaran'],['lapor','Buat laporan'],['laporan','Laporan warga'],['admin',isAdmin?'Panel admin':'Masuk admin']];
+ document.getElementById('nav').innerHTML=items.map(([k,t])=>`<button class="${view===k?'on':''}" data-v="${k}">${t}</button>`).join('');
+ document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{view=b.dataset.v;flash='';render()});
+}
+function render(){nav();const a=document.getElementById('app');a.innerHTML=({peta:vPeta,lapor:vLapor,laporan:vLaporan,admin:vAdmin})[view]();bind();window.scrollTo(0,0)}
+
+function vPeta(){
+ const tot=desa.reduce((s,d)=>s+d.anggaran,0),re=desa.reduce((s,d)=>s+d.realisasi,0);
+ const pts=OUT.map(([a,b])=>P(a,b).join(',')).join(' ');
+ let g='';for(let i=0;i<=460;i+=50)g+=`<line class="grid" x1="${i}" y1="0" x2="${i}" y2="480"/>`;for(let i=0;i<=480;i+=50)g+=`<line class="grid" x1="0" y1="${i}" x2="460" y2="${i}"/>`;
+ const nodes=desa.map(d=>{const[x,y]=P(d.lng,d.lat),c=warna(d);return `<g class="node ${sel===d.id?'sel':''}" data-id="${d.id}" tabindex="0" role="button" aria-label="Desa ${esc(d.nama)}"><circle class="pulse" cx="${x}" cy="${y}" r="9" stroke="${c}"/><circle class="d" cx="${x}" cy="${y}" r="8" fill="${c}"/></g>`}).join('');
+ const d=desa.find(x=>x.id===sel);
+ const det=d?`<div class="card"><h3>Desa ${esc(d.nama)}</h3><div class="k">Kab. ${esc(d.kab)}</div>
+  <p style="margin-top:10px">Anggaran: <b>${RP(d.anggaran)}</b><br>Terealisasi: <b>${RP(d.realisasi)}</b></p>
+  <div class="bar"><div style="width:${Math.min(100,rasio(d)*100)}%"></div></div>
+  <div class="k">${(rasio(d)*100).toFixed(0)}% terealisasi · ${jmlLap(d.id)} laporan warga</div>
+  <button class="btn" style="margin-top:12px" id="lapDesa">Laporkan desa ini</button></div>`
+  :`<div class="card k">Pilih titik desa pada peta untuk melihat anggaran dan realisasinya.</div>`;
+ return `<section class="hero"><div>
+  <h1>Awasi uang desa. Laporkan yang tidak sesuai.</h1>
+  <p>SILAPOR memetakan anggaran tiap desa di Lampung. Jika angka di laporan tidak sama dengan yang terlihat di lapangan, laporkan di sini.</p>
+  <div class="stats"><div class="stat"><b>${desa.length}</b><span>desa terpetakan</span></div><div class="stat"><b>Rp ${(tot/1e9).toFixed(1)} M</b><span>total anggaran</span></div><div class="stat"><b>${tot?(re/tot*100).toFixed(0):0}%</b><span>terealisasi</span></div><div class="stat"><b>${lap.length}</b><span>laporan warga</span></div></div>
+  ${det}</div>
+  <div class="map"><svg viewBox="0 0 460 480" role="img" aria-label="Peta skematis Provinsi Lampung">${g}<polygon class="land" points="${pts}"/><text x="170" y="250" fill="#8FB1B3" font-size="13" font-family="Sora" opacity=".5">LAMPUNG</text>${nodes}</svg>
+  <div class="legend"><span><s style="background:#2EC4B6"></s>Realisasi baik</span><span><s style="background:#F2C14E"></s>Realisasi rendah</span><span><s style="background:#FF5A5F"></s>Ada laporan warga</span></div></div></section>`;
+}
+function desaOpts(v){return desa.map(d=>`<option value="${d.id}" ${d.id==v?'selected':''}>${esc(d.nama)}, ${esc(d.kab)}</option>`).join('')}
+function vLapor(){
+ return `<section style="max-width:680px"><h2>Buat laporan selisih anggaran</h2><p class="k">Ceritakan apa yang tidak sesuai antara anggaran dan kenyataan di desa. Nama boleh dikosongkan.</p>
+ ${flash?`<div class="msg">${flash}</div>`:''}
+ <form id="fl" onsubmit="return false"><label for="fd">Desa</label><select id="fd">${desaOpts(sel)}</select>
+ <label for="fk">Jenis ketidaksesuaian</label><select id="fk">${KATEGORI.map(k=>`<option>${k}</option>`).join('')}</select>
+ <div class="row"><div><label for="fn">Perkiraan nilai selisih (Rp)</label><input id="fn" type="number" min="0" placeholder="0"></div><div><label for="fm">Nama (opsional)</label><input id="fm" maxlength="40" placeholder="Anonim"></div></div>
+ <label for="fu">Uraian kejadian</label><textarea id="fu" maxlength="1000" placeholder="Tulis lokasi, waktu, dan apa yang Anda lihat."></textarea>
+ <p style="margin-top:14px"><button class="btn" id="kirim">Kirim laporan</button></p></form></section>`;
+}
+function vLaporan(){
+ if(!lap.length)return `<h2>Laporan warga</h2><div class="card k">Belum ada laporan. Jadilah yang pertama melapor.</div>`;
+ return `<h2 style="margin-bottom:14px">Laporan warga</h2>`+[...lap].reverse().map(l=>{const d=desa.find(x=>x.id===l.desaId)||{nama:'(dihapus)',kab:''};
+ return `<article class="card"><span class="tag t${l.status}">${['Baru','Diverifikasi','Ditindaklanjuti'][l.status]}</span>
+ <h3 style="margin:8px 0 2px">Desa ${esc(d.nama)}, ${esc(d.kab)}</h3><div class="k">${esc(l.kategori)} · selisih ${RP(l.nilai||0)} · ${esc(l.tgl)} · oleh ${esc(l.nama)}</div>
+ <p style="margin-top:8px">${esc(l.uraian)}</p>
+ <div class="ul"><b>Ulasan (${l.ulasan.length})</b>${l.ulasan.map(u=>`<p><b>${esc(u.nama)}:</b> ${esc(u.teks)}</p>`).join('')}
+ <div class="row" style="grid-template-columns:140px 1fr auto;margin-top:8px"><input placeholder="Nama" maxlength="40" id="un${l.id}" aria-label="Nama"><input placeholder="Tulis ulasan" maxlength="300" id="ut${l.id}" aria-label="Ulasan"><button class="btn sm ul-btn" data-id="${l.id}">Kirim</button></div></div></article>`}).join('');
+}
+function vAdmin(){
+ if(!isAdmin)return `<section style="max-width:380px"><h2>Masuk admin</h2><p class="k">Hanya pengelola yang dapat mengubah data anggaran.</p>${flash?`<div class="msg">${flash}</div>`:''}<label for="pw">Kata sandi</label><input id="pw" type="password"><p style="margin-top:14px"><button class="btn" id="login">Masuk</button></p></section>`;
+ return `<h2>Panel admin</h2><p class="k" style="margin-bottom:12px">Ubah anggaran dan realisasi tiap desa, lalu simpan.</p>${flash?`<div class="msg">${flash}</div>`:''}
+ <div class="card scroll"><table><tr><th>Desa</th><th>Kabupaten</th><th>Anggaran (Rp)</th><th>Realisasi (Rp)</th><th></th></tr>
+ ${desa.map(d=>`<tr><td>${esc(d.nama)}</td><td>${esc(d.kab)}</td><td><input type="number" id="a${d.id}" value="${d.anggaran}"></td><td><input type="number" id="r${d.id}" value="${d.realisasi}"></td><td><button class="btn sm sv" data-id="${d.id}">Simpan</button> <button class="btn sm ghost dl" data-id="${d.id}">Hapus</button></td></tr>`).join('')}</table></div>
+ <div class="card"><h3>Tambah desa ke peta</h3><div class="row"><div><label for="nn">Nama desa</label><input id="nn"></div><div><label for="nk">Kabupaten/Kota</label><select id="nk">${KAB.map(k=>`<option>${k}</option>`).join('')}</select></div>
+ <div><label for="nl">Lintang (contoh -5.1)</label><input id="nl" type="number" step="any"></div><div><label for="ng">Bujur (contoh 105.3)</label><input id="ng" type="number" step="any"></div>
+ <div><label for="na">Anggaran (Rp)</label><input id="na" type="number"></div><div><label for="nr">Realisasi (Rp)</label><input id="nr" type="number"></div></div>
+ <p style="margin-top:14px"><button class="btn" id="tambah">Tambah desa</button></p></div>
+ <div class="card"><h3>Status laporan warga</h3>${lap.length?lap.map(l=>`<p style="margin:8px 0">#${l.id} ${esc(l.kategori)} <select class="st" data-id="${l.id}" style="width:auto;margin-left:8px">${['Baru','Diverifikasi','Ditindaklanjuti'].map((s,i)=>`<option value="${i}" ${l.status===i?'selected':''}>${s}</option>`).join('')}</select></p>`).join(''):'<span class="k">Belum ada laporan.</span>'}</div>
+ <button class="btn ghost" id="keluar">Keluar</button>`;
+}
+const $=id=>document.getElementById(id);
+function bind(){
+ document.querySelectorAll('.node').forEach(n=>{const f=()=>{sel=+n.dataset.id;render()};n.onclick=f;n.onkeydown=e=>{if(e.key==='Enter')f()}});
+ if($('lapDesa'))$('lapDesa').onclick=()=>{view='lapor';render()};
+ if($('kirim'))$('kirim').onclick=()=>{
+  const u=$('fu').value.trim();if(u.length<20){flash='Uraian terlalu singkat. Tulis minimal 20 karakter agar bisa diverifikasi.';render();return}
+  lap.push({id:Date.now(),desaId:+$('fd').value,kategori:$('fk').value,uraian:u,nilai:+$('fn').value||0,nama:$('fm').value.trim()||'Anonim',tgl:new Date().toISOString().slice(0,10),status:0,ulasan:[]});
+  save();view='laporan';flash='';render()};
+ document.querySelectorAll('.ul-btn').forEach(b=>b.onclick=()=>{const id=+b.dataset.id,t=$('ut'+id).value.trim();if(!t)return;
+  lap.find(l=>l.id===id).ulasan.push({nama:$('un'+id).value.trim()||'Anonim',teks:t});save();render()});
+ if($('login'))$('login').onclick=()=>{if($('pw').value===ADMIN_PASS){isAdmin=true;try{sessionStorage.setItem('silapor_admin','1')}catch(e){}flash='';render()}else{flash='Kata sandi salah.';render()}};
+ if($('keluar'))$('keluar').onclick=()=>{isAdmin=false;try{sessionStorage.removeItem('silapor_admin')}catch(e){}view='peta';render()};
+ document.querySelectorAll('.sv').forEach(b=>b.onclick=()=>{const d=desa.find(x=>x.id==b.dataset.id);d.anggaran=+$('a'+d.id).value||0;d.realisasi=+$('r'+d.id).value||0;save();flash='Data desa '+esc(d.nama)+' tersimpan.';render()});
+ document.querySelectorAll('.dl').forEach(b=>b.onclick=()=>{if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Yakin hapus?';return}desa=desa.filter(x=>x.id!=b.dataset.id);sel=null;save();flash='Desa dihapus.';render()});
+ if($('tambah'))$('tambah').onclick=()=>{const n=$('nn').value.trim(),la=parseFloat($('nl').value),lo=parseFloat($('ng').value);
+  if(!n||isNaN(la)||isNaN(lo)){flash='Isi nama desa, lintang, dan bujur.';render();return}
+  desa.push({id:Date.now(),nama:n,kab:$('nk').value,lat:la,lng:lo,anggaran:+$('na').value||0,realisasi:+$('nr').value||0});save();flash='Desa '+esc(n)+' ditambahkan ke peta.';render()};
+ document.querySelectorAll('.st').forEach(s=>s.onchange=()=>{lap.find(l=>l.id==s.dataset.id).status=+s.value;save()});
+}
+render();
+</script>
+</body>
+</html>
